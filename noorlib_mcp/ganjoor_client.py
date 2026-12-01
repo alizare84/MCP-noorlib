@@ -63,7 +63,9 @@ class GanjoorClient(SiteClient):
 
     async def category(self, cat_id: int, *, poems: bool = True) -> dict:
         path = f"/api/ganjoor/cat/{cat_id}"
-        data = self._body(await self.get(path, params={"poems": poems, "mainSections": False}), path)
+        data = self._body(
+            await self.get(path, params={"poems": poems, "mainSections": False}), path
+        )
         return data if isinstance(data, dict) else {}
 
     async def search(

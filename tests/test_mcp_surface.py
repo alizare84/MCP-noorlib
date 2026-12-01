@@ -1,8 +1,13 @@
 """The tool catalog an LLM client actually sees."""
 
 import json
+import sysconfig
+from pathlib import Path
 
+import anyio
 import pytest
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
 
 from noorlib_mcp.server import (
     _budget,
@@ -12,6 +17,21 @@ from noorlib_mcp.server import (
     noorlib_search,
     quran_surah_text,
 )
+
+
+@pytest.mark.asyncio
+async def test_installed_command_serves_tools_over_stdio():
+    scripts = Path(sysconfig.get_path("scripts"))
+    command = scripts / "noor-mcp"
+    assert command.is_file(), f"Install the project first to create {command}"
+    async with stdio_client(StdioServerParameters(command=str(command))) as (reader, writer):
+        async with ClientSession(reader, writer) as session:
+            with anyio.fail_after(10):
+                await session.initialize()
+                result = await session.list_tools()
+    names = {tool.name for tool in result.tools}
+    assert len(names) == 36
+    assert {"noorlib_search", "ganjoor_poem"} <= names
 
 
 def test_list_sizes_stay_inside_a_context_window():

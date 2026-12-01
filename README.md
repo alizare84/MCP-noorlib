@@ -133,6 +133,8 @@ pip install -e ".[dev]"
 pytest
 ```
 
+بررسی زندهٔ قرآن، ویکی‌نور و گنجور با `python -m scripts.check_upstreams` از ریشهٔ مخزن اجرا می‌شود. گردش‌کار GitHub Actions همین بررسی را هفتگی یا با اجرای دستی انجام می‌دهد.
+
 ```
 noorlib_mcp/
 ├── server.py

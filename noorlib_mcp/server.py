@@ -2053,7 +2053,11 @@ async def ganjoor_category(cat_id: int) -> str:
     if not cat.get("id"):
         return _err(SiteError(f"category {cat_id} not found"))
     children = [
-        {"catId": child.get("id"), "title": child.get("title"), "url": _ganjoor_url(child.get("fullUrl"))}
+        {
+            "catId": child.get("id"),
+            "title": child.get("title"),
+            "url": _ganjoor_url(child.get("fullUrl")),
+        }
         for child in (cat.get("children") or [])
         if isinstance(child, dict)
     ][:40]

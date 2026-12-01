@@ -360,7 +360,14 @@ async def test_ganjoor_search_and_poem(monkeypatch):
         if request.url.path == "/api/ganjoor/poems/search":
             return httpx.Response(
                 200,
-                json=[{"id": 2130, "title": "غزل شماره ۱", "fullUrl": "/hafez/ghazal/sh1", "plainText": "الا یا ایها الساقی"}],
+                json=[
+                    {
+                        "id": 2130,
+                        "title": "غزل شماره ۱",
+                        "fullUrl": "/hafez/ghazal/sh1",
+                        "plainText": "الا یا ایها الساقی",
+                    }
+                ],
             )
         return httpx.Response(
             200,
