@@ -32,7 +32,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - name: Install package + pinned mcp generation
-        run: python -m pip install ".[dev]" "${{ matrix.mcp }}"
+      - name: Build wheel
+        run: |
+          python -m pip install build
+          python -m build --wheel --outdir "${{ runner.temp }}/noorlib-wheel"
+      - name: Install wheel and MCP SDK
+        run: |
+          wheel=("${{ runner.temp }}"/noorlib-wheel/*.whl)
+          python -m pip install "${wheel[0]}[dev]" "${{ matrix.mcp }}"
       - name: Run tests
-        run: pytest -q
+        run: python -I -m pytest -q --import-mode=importlib
+      - name: Upload tested wheel
+        if: ${{ success() && matrix.python == '3.12' && matrix.mcp == 'mcp<2' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: noorlib-mcp-wheel
+          path: ${{ runner.temp }}/noorlib-wheel/*.whl

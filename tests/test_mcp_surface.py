@@ -20,15 +20,18 @@ from noorlib_mcp.server import (
 
 
 @pytest.mark.asyncio
-async def test_installed_command_serves_tools_over_stdio():
+async def test_installed_command_serves_tools_over_stdio(tmp_path):
     scripts = Path(sysconfig.get_path("scripts"))
     command = scripts / "noor-mcp"
     assert command.is_file(), f"Install the project first to create {command}"
-    async with stdio_client(StdioServerParameters(command=str(command))) as (reader, writer):
+    params = StdioServerParameters(command=str(command), cwd=str(tmp_path))
+    async with stdio_client(params) as (reader, writer):
         async with ClientSession(reader, writer) as session:
             with anyio.fail_after(10):
                 await session.initialize()
                 result = await session.list_tools()
+                reply = await session.call_tool("noorlib_search", {"query": ""})
+    assert "خالی" in json.loads(reply.content[0].text)["error"]
     names = {tool.name for tool in result.tools}
     assert len(names) == 36
     assert {"noorlib_search", "ganjoor_poem"} <= names

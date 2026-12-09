@@ -12,4 +12,4 @@ Covers eight databases through one stdio server:
 * ganjoor.net      — گنجور (poets, books, poem text)
 """
 
-__version__ = "3.2.0"
+__version__ = "3.2.1"
