@@ -1,6 +1,6 @@
 """noorlib_mcp — «عرش الرحمان»: unified MCP server for the Noor sites.
 
-Covers eight databases through one stdio server:
+Covers nine sources through one stdio server:
 
 * noorlib.ir       — کتابخانه دیجیتال نور (109k books, encrypted pages)
 * hadith.inoor.ir  — پایگاه جامع‌الاحادیث (350+ sources)
@@ -10,6 +10,7 @@ Covers eight databases through one stdio server:
 * noordoc.ir       — پایگاه پایان‌نامه‌ها
 * tarikh.inoor.ir  — پایگاه جامع تاریخ
 * ganjoor.net      — گنجور (poets, books, poem text)
+* sistani.org      - official Persian Q&A and risalah
 """
 
-__version__ = "3.2.1"
+__version__ = "3.3.0"

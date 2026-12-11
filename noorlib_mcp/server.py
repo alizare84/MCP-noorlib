@@ -29,7 +29,7 @@ import logging
 import os
 import re
 import sys
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from urllib.parse import quote
 
 from .client import NoorlibClient, NoorlibError
@@ -39,6 +39,7 @@ from .hadith_client import HadithClient, HadithError
 from .noordoc_client import NoordocClient
 from .qamus_client import QamusClient
 from .quran_client import QuranClient
+from .sistani_client import MARJA, SistaniClient
 from .siteclient import SiteError
 from .tarikh_client import TarikhClient, decode_tarikh_date
 from .textutil import (
@@ -128,6 +129,7 @@ def _build_server():
             "qamus: qamus_search / qamus_autocomplete -> qamus_word. "
             "noordoc: noordoc_search -> noordoc_thesis / noordoc_thesis_pages. "
             "tarikh: tarikh_search / tarikh_event / tarikh_today. "
+            "sistani.org: fatwa_search -> fatwa_get; risalah_get_issue for numbered Persian rulings. "
             "ganjoor: ganjoor_search یا ganjoor_poets -> ganjoor_category -> ganjoor_poem."
         ),
         lifespan=_lifespan,
@@ -243,6 +245,7 @@ _qamus_client: QamusClient | None = None
 _noordoc_client: NoordocClient | None = None
 _tarikh_client: TarikhClient | None = None
 _ganjoor_client: GanjoorClient | None = None
+_sistani_client: SistaniClient | None = None
 
 
 def _cl() -> NoorlibClient:
@@ -299,6 +302,13 @@ def _gcl() -> GanjoorClient:
     if _ganjoor_client is None:
         _ganjoor_client = _reg(GanjoorClient())
     return _ganjoor_client
+
+
+def _scl() -> SistaniClient:
+    global _sistani_client
+    if _sistani_client is None:
+        _sistani_client = _reg(SistaniClient())
+    return _sistani_client
 
 
 def _err(exc: Exception) -> str:
@@ -2198,6 +2208,89 @@ async def ganjoor_random(poet_id: int = 0, max_length: int = 4000) -> str:
     return json.dumps(_poem_record(poem, max_length=max_length), ensure_ascii=False, indent=1)
 
 
+@_tool()
+async def fatwa_search(query: str, limit: int = 15) -> str:
+    """Search the Persian topic index of Ayatollah Sistani's published Q&A.
+
+    Args:
+        query: Persian keywords in the topic title, e.g. «روزه مسافر» or «خمس»
+        limit: Maximum matching topics
+    """
+    if err := _required_text(query, "عبارت جست‌وجو"):
+        return err
+    rows = await _scl().topics(query)
+    return json.dumps(
+        {"marja": MARJA, "language": "fa", "topics": rows[: _cap(limit, 15, 50)]},
+        ensure_ascii=False,
+    )
+
+
+@_tool()
+async def fatwa_get(topic_id: str, answer_id: int = 0, page: int = 1, limit: int = 5) -> str:
+    """Read published Persian Q&A from Ayatollah Sistani's office.
+
+    Args:
+        topic_id: topicId from fatwa_search, preserving leading zeros
+        answer_id: Optional answerId to fetch one question and answer
+        page: Page of answers when answer_id is omitted
+        limit: Number of answers per page
+    """
+    if not re.fullmatch(r"[0-9]{1,10}", topic_id):
+        return _err(ValueError("topic_id باید شناسهٔ عددی خروجی fatwa_search باشد"))
+    if answer_id < 0:
+        return _err(ValueError("answer_id باید نامنفی باشد"))
+    rows = await _scl().answers(topic_id)
+    total = len(rows)
+    if answer_id:
+        rows = [row for row in rows if row["answerId"] == str(answer_id)]
+        if not rows:
+            return _err(ValueError("این پاسخ در موضوع خواسته‌شده پیدا نشد"))
+    else:
+        limit = _cap(limit, 5, 10)
+        offset = (_pos(page) - 1) * limit
+        rows = rows[offset : offset + limit]
+    return json.dumps(
+        {"marja": MARJA, "language": "fa", "topicTotal": total, "answers": rows},
+        ensure_ascii=False,
+    )
+
+
+@_tool()
+async def risalah_get_issue(book_id: int, section_id: int, issue_number: int) -> str:
+    """Read one numbered issue from an official Persian Sistani risalah section.
+
+    Args:
+        book_id: First numeric ID in /persian/book/{book_id}/{section_id}/
+        section_id: Second numeric ID in the official section URL
+        issue_number: The printed issue number within that section
+    """
+    for value, label in (
+        (book_id, "book_id"),
+        (section_id, "section_id"),
+        (issue_number, "issue_number"),
+    ):
+        if err := _positive_id(value, label):
+            return err
+    issue = await _scl().issue(book_id, section_id, issue_number)
+    return json.dumps({"marja": MARJA, "language": "fa", **issue}, ensure_ascii=False)
+
+
+async def _run_stdio_with_wakeup() -> None:
+    # On some Linux runtimes the SDK's threaded stdio reader can leave the
+    # asyncio selector idle with a ready callback. Keep its wait bounded.
+    async def wake_selector() -> None:
+        while True:
+            await asyncio.sleep(0.1)
+
+    wakeup = asyncio.create_task(wake_selector())
+    try:
+        await mcp.run_stdio_async()
+    finally:
+        wakeup.cancel()
+        with suppress(asyncio.CancelledError):
+            await wakeup
+
+
 def main() -> None:
     level = os.environ.get("NOORLIB_MCP_LOG", "INFO").upper()
     logging.basicConfig(
@@ -2208,7 +2301,10 @@ def main() -> None:
     if level == "DEBUG":
         httpx_logger = logging.getLogger("httpx")
         httpx_logger.setLevel(logging.DEBUG)
-    mcp.run(transport="stdio")
+    if sys.platform == "linux" and _Server.__module__.startswith("mcp.server.mcpserver"):
+        asyncio.run(_run_stdio_with_wakeup())
+    else:
+        mcp.run(transport="stdio")
 
 
 if __name__ == "__main__":

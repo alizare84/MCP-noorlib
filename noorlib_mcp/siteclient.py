@@ -122,6 +122,7 @@ class SiteClient:
         params: dict | None = None,
         payload: dict | None = None,
         headers: dict | None = None,
+        response_text: bool = False,
     ) -> Any:
         last_body = ""
         last_exc: Exception | None = None
@@ -165,6 +166,8 @@ class SiteClient:
                     f"[{self.name}] HTTP {status} from {path}: "
                     f"«بدنه‌ی نامعتبر از سایت» {resp.text[:200]}"
                 )
+            if response_text:
+                return resp.text
             try:
                 data = resp.json()
             except ValueError as exc:

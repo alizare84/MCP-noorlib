@@ -60,12 +60,24 @@
 | `ganjoor_hafez_faal` | یک غزل تصادفی از حافظ |
 | `ganjoor_random` | یک شعر تصادفی |
 
+### استفتائات و رسالهٔ آیت‌الله سیستانی
+
+| ابزار | کار |
+|---|---|
+| `fatwa_search` | جست‌وجو در عنوان موضوعات استفتائات فارسی سایت رسمی |
+| `fatwa_get` | متن پرسش و پاسخ‌های منتشرشده، همراه لینک دفتر |
+| `risalah_get_issue` | متن مسئلهٔ شماره‌دار در بخش مشخص رسالهٔ فارسی |
+
+برای استفتائات، از `fatwa_search("خمس")` شروع کنید و `topicId` نتیجه را به `fatwa_get` بدهید. برای یک پاسخ مشخص، `answerId` را هم وارد کنید. برای رساله، دو شناسه را از آدرس رسمی فصل بردارید. برای نمونه، مسئلهٔ ۱۰ از فصل تقلید با `risalah_get_issue(26575, 5505, 10)` بازیابی می‌شود.
+
+برای نصب این قابلیت‌ها از مخزن به‌روز، `.venv/bin/pip install .` را در ریشهٔ مخزن اجرا کنید و کلاینت MCP را دوباره راه‌اندازی کنید.
+
 ### استفاده
 
 ```bash
 cd ~/MCP-noorlib
 python3 -m venv .venv
-.venv/bin/pip install noorlib_mcp-3.2.1-py3-none-any.whl
+.venv/bin/pip install noorlib_mcp-3.3.0-py3-none-any.whl
 ```
 
 سه فرمان `noor-mcp`، `noorlib-mcp` و `arsh-alrahman` همان سرور را اجرا می‌کنند. در پیکربندی کلاینت MCP مسیر مطلق یکی از آن‌ها را بگذارید:
@@ -212,7 +224,7 @@ One MCP server for the seven Noor-family databases, plus Ganjoor. An agent can s
 ```bash
 cd ~/MCP-noorlib
 python3 -m venv .venv
-.venv/bin/pip install noorlib_mcp-3.2.1-py3-none-any.whl
+.venv/bin/pip install noorlib_mcp-3.3.0-py3-none-any.whl
 ```
 
 `noor-mcp`, `noorlib-mcp`, and `arsh-alrahman` start the same server. Point the MCP client at the absolute path of one of them:
@@ -343,7 +355,7 @@ The package is one client per site, a shared HTTP core in `siteclient.py`, the M
 ```bash
 cd ~/MCP-noorlib
 python3 -m venv .venv
-.venv/bin/pip install noorlib_mcp-3.2.1-py3-none-any.whl
+.venv/bin/pip install noorlib_mcp-3.3.0-py3-none-any.whl
 ```
 
 الأوامر `noor-mcp` و`noorlib-mcp` و`arsh-alrahman` تشغّل الخادم نفسه. ضع في إعداد عميل MCP المسار المطلق لأحدها:

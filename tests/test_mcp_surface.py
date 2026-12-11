@@ -33,8 +33,14 @@ async def test_installed_command_serves_tools_over_stdio(tmp_path):
                 reply = await session.call_tool("noorlib_search", {"query": ""})
     assert "خالی" in json.loads(reply.content[0].text)["error"]
     names = {tool.name for tool in result.tools}
-    assert len(names) == 36
-    assert {"noorlib_search", "ganjoor_poem"} <= names
+    assert len(names) == 39
+    assert {
+        "noorlib_search",
+        "ganjoor_poem",
+        "fatwa_search",
+        "fatwa_get",
+        "risalah_get_issue",
+    } <= names
 
 
 def test_list_sizes_stay_inside_a_context_window():
@@ -53,7 +59,7 @@ def _hint(annotations: dict, snake: str, camel: str):
 async def test_catalog_is_ready_for_an_llm():
     tools = await mcp.list_tools()
     names = [tool.name for tool in tools]
-    assert len(names) == 36
+    assert len(names) == 39
     assert "ganjoor_poem" in names
     assert "ganjoor_search" in names
     assert len(names) == len(set(names))
