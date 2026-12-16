@@ -13,6 +13,9 @@ from noorlib_mcp.wikinoor_client import WikinoorClient
 
 Client = TypeVar("Client", bound=SiteClient)
 
+# Allow the production retry budget for probes that make multiple requests.
+PROBE_TIMEOUT = 240
+
 
 async def check(
     client_type: type[Client],
@@ -25,11 +28,14 @@ async def check(
     try:
         client = client_type()
         try:
-            result = await asyncio.wait_for(request(client), timeout=15)
+            result = await asyncio.wait_for(request(client), timeout=PROBE_TIMEOUT)
             if not isinstance(result, expected) or not result:
                 raise ValueError(f"expected a non-empty {expected.__name__}")
         finally:
             await client.close()
+    except TimeoutError:
+        print(f"FAIL {name}: probe exceeded {PROBE_TIMEOUT}s")
+        return False
     except Exception as exc:
         print(f"FAIL {name}: {type(exc).__name__}: {exc}")
         return False
