@@ -68,13 +68,14 @@ class QuranClient(SiteClient):
         page_number: int = 1,
         page_size: int = 10,
         exact: bool = False,
+        root_only: bool = False,
     ) -> dict:
         """Search. source: 'quran' (Arabic text) or 'translation'.
 
         exact=True disables root/stem/synonym expansion so only verses
         containing the literal word(s) are returned.
         """
-        expand = "false" if exact else "true"
+        expand = "false" if exact or root_only else "true"
         data = await self.get(
             "/api/Search/AutoComplete",
             params={
@@ -82,7 +83,7 @@ class QuranClient(SiteClient):
                 "pageNumber": page_number,
                 "pageSize": page_size,
                 "source": source,
-                "root": expand,
+                "root": "true" if root_only else expand,
                 "stem": expand,
                 "synonym": expand,
                 "searchType": "all",

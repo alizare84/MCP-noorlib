@@ -2,7 +2,7 @@
 
 [فارسی](#فارسی) | [English](#english) | [العربية](#العربية)
 
-سرور MCP برای هفت پایگاه خانوادهٔ نور، به‌علاوهٔ گنجور. جستجو، فهرست، متن، ترجمه، تفسیر و شعر از یک ورودی در اختیار عامل زبانی قرار می‌گیرد.
+سرور MCP برای هفت پایگاه خانوادهٔ نور، به‌علاوهٔ گنجور و وب‌سایت آیت‌الله سیستانی. جستجو، فهرست، متن، ترجمه، تفسیر و شعر از یک ورودی در اختیار عامل زبانی قرار می‌گیرد.
 
 این پروژه مستقل است و از رابط عمومی همان وب‌سایت‌ها استفاده می‌کند. با کتابخانهٔ `mcp` نسخهٔ ۱ و ۲ سازگار است.
 
@@ -10,7 +10,7 @@
 
 | پایگاه | پوشش | ابزارها |
 |---|---|---|
-| **noorlib.ir** — کتابخانهٔ دیجیتال نور | ۱۰۹ هزار کتاب، ۱۵۱ هزار جلد | ۶ ابزار `noorlib_*` |
+| **noorlib.ir** — کتابخانهٔ دیجیتال نور | ۱۰۹ هزار کتاب، ۱۵۱ هزار جلد | ۷ ابزار `noorlib_*` |
 | **hadith.inoor.ir** — جامع‌الاحادیث | ۳۵۵+ منبع حدیثی | ۵ ابزار `hadith_*` |
 | **quran.inoor.ir** — پایگاه جامع قرآنی | متن + ۱۵۶ ترجمه + ۴۱۷ تفسیر | ۶ ابزار `quran_*` |
 | **wikinoor.ir** — دانشنامهٔ ویکی‌نور | ۳۳ هزار مقالهٔ کتاب‌شناسی و زندگی‌نامه | ۲ ابزار `wikinoor_*` |
@@ -18,6 +18,38 @@
 | **noordoc.ir** — پایگاه پایان‌نامه‌ها | ۱۴۹ هزار پایان‌نامه | ۳ ابزار `noordoc_*` |
 | **tarikh.inoor.ir** — پایگاه جامع تاریخ | صدها هزار رویداد | ۳ ابزار `tarikh_*` |
 | **ganjoor.net** — گنجور | شاعران، کتاب‌ها و متن شعر | ۷ ابزار `ganjoor_*` |
+
+### پژوهش با نسخهٔ ۳٫۴
+
+هر ۴۳ ابزار به‌صورت پیش‌فرض در دسترس‌اند. برای کاهش حجم فهرست، آرگومان‌های اجرا را در تنظیمات کلاینت قرار دهید.
+
+```json
+{"command":"noor-mcp","args":["--profile","research","--output-mode","compact","--cache"]}
+```
+
+- پروفایل‌های `all`، `quran`، `hadith`، `fiqh`، `library` و `research` به ترتیب ۴۳، ۶، ۵، ۳، ۹ و ۱۰ ابزار دارند. پروفایل پژوهش شامل ابزارهای کتابخانه و جست‌وجوی چندمنبعی است.
+- حالت `standard` پیش‌فرض است. `compact` توضیحات و فاصله‌های JSON را کم می‌کند. `full` نام ابزار و زمان دریافت را اضافه می‌کند.
+- کش اختیاری حداکثر ۱۲۸ پاسخ عمومی را در حافظهٔ فرایند نگه می‌دارد. جست‌وجوهای عمومی ۱۵ دقیقه، فقه یک ساعت، فهرست منابع حدیث و فرهنگ‌ها و شاعران یک هفته و متن و فهرست سوره‌ها ۳۰ روز اعتبار دارند. با `refresh=true` پاسخ تازه بگیرید. نورلایب و ابزارهای ترکیبی کش نمی‌شوند.
+- خطاهای ابزار با `isError`، پیام متنی `error`، کد `code` و راهنمای `retryable` برمی‌گردند. خطاهای اعتبارسنجی اولیهٔ SDK می‌توانند قالب دیگری داشته باشند.
+
+| نمونه | دامنه |
+|---|---|
+| `research_search("توکل", sources=["quran","hadith"], mode="variants")` | جست‌وجوی موازی و گزارش خطا به تفکیک پایگاه. نام منابع همان پیشوند ابزارهای جست‌وجو است. |
+| `noorlib_read_range(3542, 2, 5, volume=1, section_number=1)` | حداکثر ۱۰ صفحهٔ یک بخش. اگر صفحه بریده شود، برای خواندن کامل از همان resumePage با بودجهٔ بیشتر ادامه دهید. |
+| `verify_quote("عبارت مورد نظر", 3542, page_number=2)` | تا ۳۰ هزار کاراکتر از صفحه یا در صورت حذف شمارهٔ صفحه، ۱۰ بریدهٔ جست‌وجو از جلد منتخب. نتیجهٔ تقریبی نیاز به بازبینی دارد. |
+| `citation_export(3542, style="ris")` | پیش‌نویس حوزوی، APA، Chicago، BibTeX و RIS با مقادیر hawza، apa، chicago، bibtex و ris. اطلاعات چاپ و شماره‌های داده‌شده توسط کاربر را کنترل کنید. |
+
+حالت `native` از رفتار خود پایگاه استفاده می‌کند. `normalized` عبارت را یکدست می‌کند و `variants` صورت‌های عربی و فارسی را می‌آزماید. `root` فقط برای قرآن است. `exact` و `fuzzy` روی فیلدهای متنی نتایج محدود بازیابی‌شده اعمال می‌شوند. شباهت تقریبی حداقل ۰٫۸ است. نبود تطابق، نبود عبارت در کل کتاب را اثبات نمی‌کند.
+
+### ارزیابی پژوهش
+
+برای تولید ۱۰۰ پرسش، `python scripts/evaluate_research.py --questions` را اجرا کنید. بدون این گزینه، کلید مسیر و ارجاع‌های نمونه هم چاپ می‌شوند. برای امتیازدهی از `python scripts/evaluate_research.py runs.jsonl` استفاده کنید. هر خط یک اجرای ثبت‌شده است.
+
+```json
+{"id":"case-081","calls":["quran_surah_text"],"ref":"2:1","no_result":false,"relevant_rank":1,"unsupported_citations":0}
+```
+
+دو فیلد آخر به داوری نیاز دارند. برای جست‌وجوی بدون نتیجهٔ مرتبط، رتبه را null ثبت کنید. آزمون شامل ۸۰ پرسش انتخاب ابزار، ۱۰ ارجاع و ۱۰ شمارهٔ نامعتبر سوره است. امتیاز ارجاع صرفاً رشتهٔ ارجاع را می‌سنجد.
 
 ### ابزارها
 
@@ -77,7 +109,7 @@
 ```bash
 cd ~/MCP-noorlib
 python3 -m venv .venv
-.venv/bin/pip install noorlib_mcp-3.3.0-py3-none-any.whl
+.venv/bin/pip install noorlib_mcp-3.4.0-py3-none-any.whl
 ```
 
 سه فرمان `noor-mcp`، `noorlib-mcp` و `arsh-alrahman` همان سرور را اجرا می‌کنند. در پیکربندی کلاینت MCP مسیر مطلق یکی از آن‌ها را بگذارید:
@@ -169,7 +201,7 @@ One MCP server for the seven Noor-family databases, plus Ganjoor. An agent can s
 
 | Site | Coverage | Tools |
 |---|---|---|
-| **noorlib.ir** | 109,000 books, 151,000 volumes | 6 `noorlib_*` |
+| **noorlib.ir** | 109,000 books, 151,000 volumes | 7 `noorlib_*` |
 | **hadith.inoor.ir** | 355+ hadith sources | 5 `hadith_*` |
 | **quran.inoor.ir** | Text, 156 translations, 417 commentaries | 6 `quran_*` |
 | **wikinoor.ir** | 33,000 bibliographic and biographical articles | 2 `wikinoor_*` |
@@ -224,7 +256,7 @@ One MCP server for the seven Noor-family databases, plus Ganjoor. An agent can s
 ```bash
 cd ~/MCP-noorlib
 python3 -m venv .venv
-.venv/bin/pip install noorlib_mcp-3.3.0-py3-none-any.whl
+.venv/bin/pip install noorlib_mcp-3.4.0-py3-none-any.whl
 ```
 
 `noor-mcp`, `noorlib-mcp`, and `arsh-alrahman` start the same server. Point the MCP client at the absolute path of one of them:
@@ -300,7 +332,7 @@ The package is one client per site, a shared HTTP core in `siteclient.py`, the M
 
 | الموقع | المحتوى | الأدوات |
 |---|---|---|
-| **noorlib.ir** | 109 آلاف كتاب و151 ألف مجلد | 6 أدوات `noorlib_*` |
+| **noorlib.ir** | 109 آلاف كتاب و151 ألف مجلد | 7 أدوات `noorlib_*` |
 | **hadith.inoor.ir** | أكثر من 355 مصدراً حديثياً | 5 أدوات `hadith_*` |
 | **quran.inoor.ir** | النص و156 ترجمة و417 تفسيراً | 6 أدوات `quran_*` |
 | **wikinoor.ir** | 33 ألف مقالة ببليوغرافية وسِيَرية | أداتان `wikinoor_*` |
@@ -355,7 +387,7 @@ The package is one client per site, a shared HTTP core in `siteclient.py`, the M
 ```bash
 cd ~/MCP-noorlib
 python3 -m venv .venv
-.venv/bin/pip install noorlib_mcp-3.3.0-py3-none-any.whl
+.venv/bin/pip install noorlib_mcp-3.4.0-py3-none-any.whl
 ```
 
 الأوامر `noor-mcp` و`noorlib-mcp` و`arsh-alrahman` تشغّل الخادم نفسه. ضع في إعداد عميل MCP المسار المطلق لأحدها:

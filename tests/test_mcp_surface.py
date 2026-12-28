@@ -31,9 +31,10 @@ async def test_installed_command_serves_tools_over_stdio(tmp_path):
                 await session.initialize()
                 result = await session.list_tools()
                 reply = await session.call_tool("noorlib_search", {"query": ""})
+    assert _hint(reply.model_dump(), "is_error", "isError") is True
     assert "خالی" in json.loads(reply.content[0].text)["error"]
     names = {tool.name for tool in result.tools}
-    assert len(names) == 39
+    assert len(names) == 43
     assert {
         "noorlib_search",
         "ganjoor_poem",
@@ -59,7 +60,7 @@ def _hint(annotations: dict, snake: str, camel: str):
 async def test_catalog_is_ready_for_an_llm():
     tools = await mcp.list_tools()
     names = [tool.name for tool in tools]
-    assert len(names) == 39
+    assert len(names) == 43
     assert "ganjoor_poem" in names
     assert "ganjoor_search" in names
     assert len(names) == len(set(names))
@@ -119,7 +120,7 @@ async def test_protocol_call_returns_the_json_text():
     if isinstance(result, list):  # mcp 1.x: bare list of content blocks
         text = result[0].text
     else:  # mcp 2.x: CallToolResult wrapper
-        assert result.is_error is False
+        assert _hint(result.model_dump(), "is_error", "isError") is True
         text = result.content[0].text
     assert "خالی" in text
 

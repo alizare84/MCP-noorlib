@@ -13,4 +13,4 @@ Covers nine sources through one stdio server:
 * sistani.org      - official Persian Q&A and risalah
 """
 
-__version__ = "3.3.0"
+__version__ = "3.4.0"

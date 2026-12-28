@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "noorlib-mcp"
 dynamic = ["version"]
-description = "عرش الرحمان — unified MCP server for the Noor-family sites plus Ganjoor: noorlib.ir, hadith.inoor.ir, quran.inoor.ir, wikinoor.ir, qamus.inoor.ir, noordoc.ir, tarikh.inoor.ir, ganjoor.net"
+description = "عرش الرحمان — unified MCP server for the Noor-family sites plus Ganjoor and Sistani: noorlib.ir, hadith.inoor.ir, quran.inoor.ir, wikinoor.ir, qamus.inoor.ir, noordoc.ir, tarikh.inoor.ir, ganjoor.net, sistani.org"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -25,7 +25,8 @@ classifiers = [
     "Topic :: Text Processing :: Markup :: HTML",
 ]
 dependencies = [
-    "mcp>=1.2.0",
+    "mcp>=1.12.0",
+    "pydantic>=2",
     "httpx>=0.27",
 ]
 
